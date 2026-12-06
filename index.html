@@ -735,7 +735,7 @@ document.querySelectorAll('.gtabs .btn').forEach(b=>b.onclick=()=>{document.quer
 const pinOk=p=>/^[0-9]{6}$/.test(p);
 $g('#gin').onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));if(!pinOk(d.p))return msg('Your PIN is 6 numbers.');wait(true);
  try{await signInWithEmailAndPassword(auth,emailOf(d.n),d.p)}catch(err){wait(false);msg(String(err.code).includes('too-many')?'Too many tries. Wait a few minutes and try again.':"That name and PIN don't match. Check with a grown-up if you're stuck.")}};
-async function join(u,c,a){await setDoc(doc(fs,'members/'+u.uid),{code:c.trim(),t:Date.now()});if(a&&a.trim())await setDoc(doc(fs,'admins/'+u.uid),{code:a.trim(),t:Date.now()})}
+async function join(u,c,a){await setDoc(doc(fs,'members/'+u.uid),{code:c.trim().toUpperCase(),t:Date.now()});if(a&&a.trim())await setDoc(doc(fs,'admins/'+u.uid),{code:a.trim(),t:Date.now()})}
 $g('#gup').onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));const n=d.n.trim();
  if(!n)return msg('Type your first name.');if(!pinOk(d.p))return msg('Your PIN must be exactly 6 numbers.');if(d.p!==d.p2)return msg("The two PINs don't match.");wait(true);let cred;
  try{cred=await createUserWithEmailAndPassword(auth,emailOf(n),d.p)}catch(err){wait(false);return msg(String(err.code).includes('email-already')?`Someone called ${n} is already playing. Try adding your surname's first letter, like "${n} B".`:"Couldn't create your player. Check your internet and try again.")}
