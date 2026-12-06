@@ -175,9 +175,10 @@ footer{max-width:1240px;margin:auto;padding:0 max(5vw,16px) 40px;font-size:14px;
 <footer>Private to the families you invite. First names only, no chat. Every swap shows in Activity so parents can see what's going on. An unofficial fan game with our own card designs, not linked to any league, club, player or card maker. Squads as of the 2026/27 summer window. <a href="#" id="signout" style="color:inherit">Sign out</a></footer>
 <div id="ov"></div><div id="toast" class="toast" hidden></div>
 <script>(function(){var shown=0;function show(t){if(shown++>2)return;var b=document.getElementById('errbox');if(!b){b=document.createElement('div');b.id='errbox';b.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:99999;background:#fff3f3;color:#7a0020;border:2px solid #c92a5a;border-radius:10px;padding:10px;font:13px/1.4 system-ui,sans-serif;white-space:pre-wrap';(document.body||document.documentElement).appendChild(b)}b.textContent+=(b.textContent?'\n':'')+'Problem: '+t}
-window.addEventListener('error',function(e){show((e.message||'error')+' (line '+(e.lineno||'?')+':'+(e.colno||'?')+')')});
+window.addEventListener('error',function(e){if(!e.message||/^script error\.?$/i.test(e.message))return;show((e.message||'error')+' (line '+(e.lineno||'?')+':'+(e.colno||'?')+')')});
 window.addEventListener('unhandledrejection',function(e){var r=e.reason;show('Promise: '+(r&&(r.message||r.code)||String(r)))});})();</script>
 <script>window.__standalone=true;window.__ready=new Promise(r=>window.__resolveReady=r);
+setTimeout(function(){if(window.__fbOk)return;var w=document.getElementById('gwait');if(w){w.hidden=false;w.textContent="Still getting ready… If this doesn't change, check the internet connection and refresh the page."}},12000);
 window.claude={use:async n=>{const x=await window.__ready;return n==='db'?x.db:n==='user'?x.user:null}};</script>
 <script>
 (function(){
@@ -712,7 +713,7 @@ import {initializeFirestore,doc,collection,getDoc,getDocs,setDoc,updateDoc,delet
 import {firebaseConfig} from "./config.js";
 const $g=s=>document.querySelector(s),msg=t=>{const m=$g('#gmsg');m.textContent=t||'';m.hidden=!t},wait=(on,t)=>{const w=$g('#gwait');w.hidden=!on;if(on)w.textContent=t||'Just a moment…';document.querySelectorAll('.gform button').forEach(b=>b.disabled=on)};
 if(!firebaseConfig||!firebaseConfig.apiKey||firebaseConfig.apiKey.startsWith('PASTE')){msg('This Swap Shop has not been set up yet. The organiser needs to add the Firebase settings to config.js.');throw new Error('no config')}
-const app=initializeApp(firebaseConfig),auth=getAuth(app),fs=initializeFirestore(app,{ignoreUndefinedProperties:true});
+window.__fbOk=true;const app=initializeApp(firebaseConfig),auth=getAuth(app),fs=initializeFirestore(app,{ignoreUndefinedProperties:true});
 const slug=n=>String(n).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'')||'x';
 const emailOf=n=>slug(n)+'@players.swapshop.app';
 const code=e=>{const c=e?.code||'';return c.includes('permission')?'invalid_argument':c.includes('resource-exhausted')||c.includes('quota')?'resource_exhausted':c.includes('invalid-argument')?'invalid_argument':'unavailable'};
