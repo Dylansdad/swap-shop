@@ -155,17 +155,17 @@ footer{max-width:1240px;margin:auto;padding:0 max(5vw,16px) 40px;font-size:14px;
 <div id="gate" class="gate"><div class="gbox">
 <h1>Swap Shop</h1><p class="mut">Collect, swap and climb the monthly league with your mates.</p>
 <div class="seg gtabs"><button type="button" class="btn on" data-g="in">Sign in</button><button type="button" class="btn" data-g="up">New player</button></div>
-<form id="gin" class="gform"><label for="gn1">First name</label><input id="gn1" name="n" maxlength="20" required autocomplete="username" autocapitalize="words">
+<form id="gin" class="gform" onsubmit="return false"><label for="gn1">First name</label><input id="gn1" name="n" maxlength="20" required autocomplete="username" autocapitalize="words">
 <label for="gp1">6-digit PIN</label><input id="gp1" name="p" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required autocomplete="current-password" type="password">
-<div class="acts"><button class="btn pri">Sign in</button></div></form>
-<form id="gup" class="gform" hidden><label for="gn2">First name</label><input id="gn2" name="n" maxlength="20" required autocapitalize="words">
+<div class="acts"><button class="btn pri" disabled>Sign in</button></div></form>
+<form id="gup" class="gform" hidden onsubmit="return false"><label for="gn2">First name</label><input id="gn2" name="n" maxlength="20" required autocapitalize="words">
 <label for="gp2">Pick a 6-digit PIN</label><input id="gp2" name="p" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required type="password" autocomplete="new-password">
 <label for="gp3">Type the PIN again</label><input id="gp3" name="p2" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required type="password" autocomplete="new-password">
 <label for="gc">Group code <span class="mut">(ask the grown-up who set this up)</span></label><input id="gc" name="c" maxlength="30" required autocapitalize="off">
 <details class="gadm"><summary>I'm the organiser</summary><label for="ga">Admin code</label><input id="ga" name="a" maxlength="40" autocapitalize="off"></details>
-<div class="acts"><button class="btn pri">Join the Swap Shop</button></div><p class="mut" style="font-size:14px">First names only. Don't use your full name.</p></form>
-<form id="gjoin" class="gform" hidden><p>Signed in. Enter the group code to join.</p><label for="gc2">Group code</label><input id="gc2" name="c" maxlength="30" required autocapitalize="off"><div class="acts"><button class="btn pri">Join</button><button type="button" class="btn" id="gout2">Sign out</button></div></form>
-<p id="gmsg" class="gmsg" role="alert" hidden></p><p id="gwait" class="mut" hidden>Loading…</p></div></div>
+<div class="acts"><button class="btn pri" disabled>Join the Swap Shop</button></div><p class="mut" style="font-size:14px">First names only. Don't use your full name.</p></form>
+<form id="gjoin" class="gform" hidden onsubmit="return false"><p>Signed in. Enter the group code to join.</p><label for="gc2">Group code</label><input id="gc2" name="c" maxlength="30" required autocapitalize="off"><div class="acts"><button class="btn pri">Join</button><button type="button" class="btn" id="gout2">Sign out</button></div></form>
+<p id="gmsg" class="gmsg" role="alert" hidden></p><p id="gwait" class="mut">Getting ready…</p></div></div>
 <header class="top">
 <svg class="lines" viewBox="0 0 1200 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="4"><rect x="10" y="10" width="1180" height="400"/><line x1="600" y1="10" x2="600" y2="400"/><circle cx="600" cy="200" r="90"/><rect x="10" y="60" width="150" height="280"/><rect x="1040" y="60" width="150" height="280"/></g></svg>
 <div class="row"><div><h1>Swap Shop</h1><div style="opacity:.85">Collect, swap and climb the monthly league with your mates.</div></div><div class="hr"><div class="who" id="who" hidden></div><a class="how" href="#rules">How to play</a><button class="how" id="thb" data-act="themes">My style</button><button class="how" id="sndb" data-act="snd" aria-pressed="true">Sound on</button></div></div>
@@ -710,7 +710,7 @@ import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase
 import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,updateProfile,deleteUser} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {initializeFirestore,doc,collection,getDoc,getDocs,setDoc,updateDoc,deleteDoc,onSnapshot,query,orderBy,limit,where} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import {firebaseConfig} from "./config.js";
-const $g=s=>document.querySelector(s),msg=t=>{const m=$g('#gmsg');m.textContent=t||'';m.hidden=!t},wait=on=>{$g('#gwait').hidden=!on;document.querySelectorAll('.gform button').forEach(b=>b.disabled=on)};
+const $g=s=>document.querySelector(s),msg=t=>{const m=$g('#gmsg');m.textContent=t||'';m.hidden=!t},wait=(on,t)=>{const w=$g('#gwait');w.hidden=!on;if(on)w.textContent=t||'Just a moment…';document.querySelectorAll('.gform button').forEach(b=>b.disabled=on)};
 if(!firebaseConfig||!firebaseConfig.apiKey||firebaseConfig.apiKey.startsWith('PASTE')){msg('This Swap Shop has not been set up yet. The organiser needs to add the Firebase settings to config.js.');throw new Error('no config')}
 const app=initializeApp(firebaseConfig),auth=getAuth(app),fs=initializeFirestore(app,{ignoreUndefinedProperties:true});
 const slug=n=>String(n).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'')||'x';
@@ -726,10 +726,11 @@ function cref(path,q){const c=collection(fs,path),base=q||c;return{path,doc:id=>
  where:(f,o,v)=>cref(path,query(base,where(f,o,v))),orderBy:(f,d)=>cref(path,query(base,orderBy(f,d))),limit:k=>cref(path,query(base,limit(k))),add:async d=>{const r=dref(path+'/'+doc(c).id);await r.set(d);return r}}}
 const db={doc:dref,collection:cref};
 let started=false;
-async function enter(u){wait(true);msg('');
+async function enter(u){wait(true,'Opening your binder…');msg('');
+ const admP=getDoc(doc(fs,'admins/'+u.uid)).catch(()=>null);
  const mem=await getDoc(doc(fs,'members/'+u.uid)).catch(()=>null);
  if(!mem||!mem.exists()){wait(false);document.querySelectorAll('.gform').forEach(f=>f.hidden=f.id!=='gjoin');$g('.gtabs').hidden=true;return}
- const adm=await getDoc(doc(fs,'admins/'+u.uid)).catch(()=>null);
+ const adm=await admP;
  window.__childName=u.displayName||'';
  const user={id:async()=>u.uid,isOwner:async()=>!!(adm&&adm.exists()),canEdit:async()=>!!(adm&&adm.exists()),can:async()=>true,me:async()=>({id:u.uid,name:u.displayName||''}),profiles:async()=>({})};
  if(!started){started=true;window.__resolveReady({db,user})}
@@ -737,11 +738,11 @@ async function enter(u){wait(true);msg('');
 onAuthStateChanged(auth,u=>{if(u)enter(u);else{wait(false);$g('#gate').hidden=false}});
 document.querySelectorAll('.gtabs .btn').forEach(b=>b.onclick=()=>{document.querySelectorAll('.gtabs .btn').forEach(x=>x.classList.toggle('on',x===b));$g('#gin').hidden=b.dataset.g!=='in';$g('#gup').hidden=b.dataset.g!=='up';msg('')});
 const pinOk=p=>/^[0-9]{6}$/.test(p);
-$g('#gin').onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));if(!pinOk(d.p))return msg('Your PIN is 6 numbers.');wait(true);
+$g('#gin').onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));if(!pinOk(d.p))return msg('Your PIN is 6 numbers.');wait(true,'Signing you in…');
  try{await signInWithEmailAndPassword(auth,emailOf(d.n),d.p)}catch(err){wait(false);msg(String(err.code).includes('too-many')?'Too many tries. Wait a few minutes and try again.':"That name and PIN don't match. Check with a grown-up if you're stuck.")}};
 async function join(u,c,a){await setDoc(doc(fs,'members/'+u.uid),{code:c.trim().toUpperCase(),t:Date.now()});if(a&&a.trim())await setDoc(doc(fs,'admins/'+u.uid),{code:a.trim(),t:Date.now()})}
 $g('#gup').onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));const n=d.n.trim();
- if(!n)return msg('Type your first name.');if(!pinOk(d.p))return msg('Your PIN must be exactly 6 numbers.');if(d.p!==d.p2)return msg("The two PINs don't match.");wait(true);let cred;
+ if(!n)return msg('Type your first name.');if(!pinOk(d.p))return msg('Your PIN must be exactly 6 numbers.');if(d.p!==d.p2)return msg("The two PINs don't match.");wait(true,'Setting you up…');let cred;
  try{cred=await createUserWithEmailAndPassword(auth,emailOf(n),d.p)}catch(err){wait(false);return msg(String(err.code).includes('email-already')?`Someone called ${n} is already playing. Try adding your surname's first letter, like "${n} B".`:"Couldn't create your player. Check your internet and try again.")}
  try{await updateProfile(cred.user,{displayName:n});await join(cred.user,d.c,d.a);await enter(cred.user)}
  catch(err){const adminTried=!!(d.a&&d.a.trim());try{await deleteUser(cred.user)}catch(x){}wait(false);msg(adminTried?"The group code or admin code isn't right.":"That group code isn't right. Ask the grown-up who set this up.")}};
