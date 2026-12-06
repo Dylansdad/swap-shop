@@ -42,5 +42,8 @@ service cloud.firestore {
     match /trades/{id}  { allow read, write: if member(); }
     match /matches/{id} { allow read, write: if member(); }
     match /looks/{id}   { allow read, write: if member(); }
+
+    // Each person's own settings (style, sound), so they follow them to any device.
+    match /prefs/{uid}  { allow read, write: if signedIn() && request.auth.uid == uid; }
   }
 }

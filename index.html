@@ -469,6 +469,7 @@ ${banner?.text?`<p class="mut">Live since ${ago(banner.t)}.</p>`:''}</div>
 ${ban.length?`<h3 style="margin-top:14px">Removed</h3><ul class="mems">${ban.map(id=>`<li class="mem"><span>${esc(settings.names?.[id]||'Removed member')}</span><button class="btn" data-act="unban" data-id="${esc(id)}">Let back in</button></li>`).join('')}</ul>`:''}
 <p class="mut" style="margin-top:12px;font-size:14px">Removing someone stops them signing in to this Swap Shop. To let them back, use Let back in, and they can join again with the group code.</p></div>`}
 /* sounds (made in the browser, no files) */
+let PREFS={};function savePrefs(p){PREFS={...PREFS,...p,t:Date.now()};if(!window.__standalone||!db||!me)return;db.doc('prefs/'+me).set(PREFS).catch(()=>{})}
 const SND={ctx:null,on:(()=>{try{return localStorage.getItem('ss-snd')!=='0'}catch(e){return true}})()};
 function actx(){try{if(!SND.ctx){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;SND.ctx=new C()}if(SND.ctx.state==='suspended')SND.ctx.resume().catch(()=>{});return SND.ctx}catch(e){return null}}
 addEventListener('pointerdown',()=>{if(SND.on)actx()},{capture:true,passive:true});
@@ -634,7 +635,7 @@ spin:()=>run(async()=>{const f=fams[me];if(!(+f.sp>0)||M?.type!=='wheel'||M.res)
 dclaim:()=>run(async()=>{if(!canClaim())return toast('Come back tomorrow for your next free card.');const f=fams[me],before=score(mine()),c=dailyCard(),after=score([...mine(),c]),d=after-before,now=Date.now();
  await saveFam({cards:[...(f.cards||[]),c],dcAt:now,dl:[...(f.dl||[]),{t:now,v:d,p:c.p,r:c.r}].slice(-40)});M={type:'daily',c,d};openM();SFX.flip(3);setTimeout(()=>c.r==='base'?SFX.chime():SFX.win(),450)}),
 bview:el=>{S.view=el.dataset.v;S.q='';S.club='';S.lg='';render()},
-snd:()=>{SND.on=!SND.on;try{localStorage.setItem('ss-snd',SND.on?'1':'0')}catch(e){}if(SND.on){actx();SFX.chime()}render()},
+snd:()=>{SND.on=!SND.on;try{localStorage.setItem('ss-snd',SND.on?'1':'0')}catch(e){}savePrefs({snd:SND.on});if(SND.on){actx();SFX.chime()}render()},
 rs:()=>{RS.confirm=true;render()},rsno:()=>{RS.confirm=false;render()},
 rsyes:()=>run(async()=>{const f=fams[me];if(Date.now()-(f.rsAt||0)<WEEK)return toast('You can only reshuffle once a week.');if(trades.some(t=>t.status==='accepted'&&t.a===me&&!t.aSettled))return toast('Hang on, a swap is still finishing. Try again in a moment.');
  for(const t of trades.filter(t=>t.status==='offered'&&(t.a===me||t.b===me)))await tupd(t,{status:'cancelled'},'cancelled');
@@ -662,7 +663,7 @@ rmyes:el=>run(async()=>{const id=el.dataset.id,name=fams[id]?.child||'Member';RM
  for(const x of matches.filter(x=>x.status==='challenge'&&(x.a===id||x.b===id)))await db.doc('matches/'+x.id).update({status:'cancelled',t:Date.now()});if(window.__standalone)await db.doc('members/'+id).delete().catch(()=>{});await db.doc('families/'+id).delete();toast(name+' has been removed')}),
 unban:el=>run(async()=>{const n={...(settings.names||{})};delete n[el.dataset.id];await admSave({banned:(settings.banned||[]).filter(i=>i!==el.dataset.id),names:n});toast('They can join again')}),
 themes:()=>{M={type:'themes'};openM()},
-theme:el=>{S.theme=el.dataset.th;try{localStorage.setItem('ss-theme',S.theme)}catch(e){}applyTheme();openM();saveTheme()},
+theme:el=>{S.theme=el.dataset.th;try{localStorage.setItem('ss-theme',S.theme)}catch(e){}savePrefs({theme:S.theme});applyTheme();openM();saveTheme()},
 look:el=>{if(!canWrite)return;const c=mine().find(x=>x.id===el.dataset.id);if(!c)return;const L=lookOf(c.p)||{},h=hsh(c.p);M={type:'look',c,l:{skin:L.skin||null,hair:L.hair??h%5,hc:L.hc||HCS[0]}};openM()},
 lk:el=>{const k=el.dataset.k;M.l[k]=k==='hair'?+el.dataset.v:el.dataset.v;const y=$('.md').scrollTop;openM();$('.md').scrollTop=y},
 lsave:()=>run(async()=>{if(!M.l.skin)return;const c=M.c;await db.doc('looks/'+pkey(c.p)).set({p:c.p,skin:M.l.skin,hair:M.l.hair,hc:M.l.hc,by:me,t:Date.now()});closeM();toast('Saved '+c.p+"'s look")}),
@@ -701,6 +702,7 @@ addEventListener('hashchange',route);route();
  db=window.claude?.use?await claude.use('db'):null;user=window.claude?.use?await claude.use('user'):null;
  if(!db){clearTimeout(timer);S.nodb=true;render();return}
  me=user?await user.id():null;isOwner=user?!!(await user.isOwner()):false;const cw=user?await user.can('data.write'):null;canWrite=cw!==false;
+ if(window.__standalone&&me)db.doc('prefs/'+me).onSnapshot(s=>{const d=s.exists?s.data():null;if(!d)return;PREFS=d;let ch=false;if(d.theme&&d.theme!==S.theme){S.theme=d.theme;ch=true;try{localStorage.setItem('ss-theme',d.theme)}catch(e){}}if(typeof d.snd==='boolean'&&d.snd!==SND.on){SND.on=d.snd;ch=true;try{localStorage.setItem('ss-snd',d.snd?'1':'0')}catch(e){}}if(ch)render()},()=>{});
  db.collection('families').onSnapshot(s=>{fams={};banner=null;settings={banned:[]};for(const d of s.docs){if(d.id==='_admin'){const a=d.data();banner=a.banner||null;settings={banned:Array.isArray(a.banned)?a.banned:[],names:a.names||{}};continue}fams[d.id]=d.data()}S.loaded=true;if(!s.metadata.fromCache)clearTimeout(timer);render();if(M?.type==='pack')openM();settle();if(!presInit&&fams[me]?.v2&&document.visibilityState!=='hidden'){presInit=true;setPresence(true,true)}if(fams[me]?.v2&&fams[me].st?.d!==dk()&&document.visibilityState!=='hidden')bumpStreak();},e=>{clearTimeout(timer);S.err=e.code;render()});
  db.collection('matches').onSnapshot(s=>{matches=s.docs.map(d=>({id:d.id,...d.data()}));render();autoWatch()},()=>{});
  db.collection('looks').onSnapshot(s=>{looks={};for(const d of s.docs)looks[d.id]=d.data();render();if(M?.type==='pack')openM()},()=>{});
