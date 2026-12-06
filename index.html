@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><meta name="ss-build" content="b1"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Swap Shop</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -459,7 +459,7 @@ const mem=ids.map(id=>{const f=fams[id],open=trades.filter(t=>t.status==='offere
  return `<li class="mem"><div><b>${esc(f.child)}</b>${id===me?' <span class="mut">(you)</span>':''}<br><span class="mut" style="font-size:14px">${eff(id).length} cards · ${score(eff(id))} pts · joined ${new Date(f.joined||0).toLocaleDateString('en-GB')}${open?` · ${open} open offer${open>1?'s':''}`:''}</span></div>
  ${id===me?'':c?`<div class="acts" style="margin:0"><button class="btn bad" data-act="rmyes" data-id="${esc(id)}">Yes, remove</button><button class="btn" data-act="rmno">Cancel</button></div>`:`<button class="btn bad" data-act="rm" data-id="${esc(id)}">Remove</button>`}
  ${c?`<p class="note" style="flex-basis:100%">This deletes ${esc(f.child)}'s cards, cancels their open offers and stops them joining again. Past swaps stay in Activity.</p>`:''}</li>`}).join('');
-return `<div class="bar"><div><h2>Admin</h2><div class="mut">Only you can see this page.</div></div></div>
+return `<div class="bar"><div><h2>Admin</h2><div class="mut">Only you can see this page.</div></div></div>${window.__standalone?`<div class="panel" style="margin-bottom:16px"><h3>Refresh the app</h3><p class="mut" style="margin:4px 0 10px">Reloads Swap Shop and fetches the newest version. Handy in the home-screen app, which has no refresh button.</p><button class="btn pri" data-act="reload">Refresh now</button></div>`:''}
 <div class="panel"><h3>Banner message</h3><p class="mut" style="margin:4px 0 8px">Shows at the top of every page for everyone, until they close it.</p>
 <form data-form="banner"><label for="bt">Message</label><textarea id="bt" name="text" maxlength="200" rows="3" placeholder="e.g. Swap Shop league ends Sunday night!">${esc(banner?.text||'')}</textarea>
 <label for="bto">Type</label><select id="bto" name="tone">${Object.entries(TONES).map(([k,v])=>`<option value="${k}"${banner?.tone===k?' selected':''}>${v}</option>`).join('')}</select>
@@ -469,6 +469,11 @@ ${banner?.text?`<p class="mut">Live since ${ago(banner.t)}.</p>`:''}</div>
 ${ban.length?`<h3 style="margin-top:14px">Removed</h3><ul class="mems">${ban.map(id=>`<li class="mem"><span>${esc(settings.names?.[id]||'Removed member')}</span><button class="btn" data-act="unban" data-id="${esc(id)}">Let back in</button></li>`).join('')}</ul>`:''}
 <p class="mut" style="margin-top:12px;font-size:14px">Removing someone stops them signing in to this Swap Shop. To let them back, use Let back in, and they can join again with the group code.</p></div>`}
 /* sounds (made in the browser, no files) */
+async function hardReload(){toast('Refreshing…');try{await Promise.all(['./','./config.js'].map(u=>fetch(u,{cache:'reload'})))}catch(e){}location.replace(location.pathname+'?r='+Date.now()+location.hash)}
+const BUILD=document.querySelector('meta[name=ss-build]')?.content||'';let updShown=false,updAt=0;
+async function checkUpdate(){if(!window.__standalone||updShown||Date.now()-updAt<6e4)return;updAt=Date.now();try{const t=await fetch('./?u='+Date.now(),{cache:'no-store'}).then(r=>r.text());const m=t.match(/name="ss-build" content="([^"]+)"/);if(m&&BUILD&&m[1]!==BUILD){updShown=true;const b=document.createElement('button');b.type='button';b.className='updbar';b.textContent='New version of Swap Shop ready. Tap to update';b.onclick=hardReload;b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:9999;background:#ffd400;color:#111;border:0;border-radius:999px;padding:12px 18px;font:600 15px system-ui,sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.25);max-width:92vw';document.body.appendChild(b)}}catch(e){}}
+setInterval(checkUpdate,5*6e4);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});setTimeout(checkUpdate,3e4);
+if(/[?&]r=\d/.test(location.search))history.replaceState(null,'',location.pathname+location.hash);
 let PREFS={};function savePrefs(p){PREFS={...PREFS,...p,t:Date.now()};if(!window.__standalone||!db||!me)return;db.doc('prefs/'+me).set(PREFS).catch(()=>{})}
 const SND={ctx:null,on:(()=>{try{return localStorage.getItem('ss-snd')!=='0'}catch(e){return true}})()};
 function actx(){try{if(!SND.ctx){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;SND.ctx=new C()}if(SND.ctx.state==='suspended')SND.ctx.resume().catch(()=>{});return SND.ctx}catch(e){return null}}
@@ -635,6 +640,7 @@ spin:()=>run(async()=>{const f=fams[me];if(!(+f.sp>0)||M?.type!=='wheel'||M.res)
 dclaim:()=>run(async()=>{if(!canClaim())return toast('Come back tomorrow for your next free card.');const f=fams[me],before=score(mine()),c=dailyCard(),after=score([...mine(),c]),d=after-before,now=Date.now();
  await saveFam({cards:[...(f.cards||[]),c],dcAt:now,dl:[...(f.dl||[]),{t:now,v:d,p:c.p,r:c.r}].slice(-40)});M={type:'daily',c,d};openM();SFX.flip(3);setTimeout(()=>c.r==='base'?SFX.chime():SFX.win(),450)}),
 bview:el=>{S.view=el.dataset.v;S.q='';S.club='';S.lg='';render()},
+reload:()=>hardReload(),
 snd:()=>{SND.on=!SND.on;try{localStorage.setItem('ss-snd',SND.on?'1':'0')}catch(e){}savePrefs({snd:SND.on});if(SND.on){actx();SFX.chime()}render()},
 rs:()=>{RS.confirm=true;render()},rsno:()=>{RS.confirm=false;render()},
 rsyes:()=>run(async()=>{const f=fams[me];if(Date.now()-(f.rsAt||0)<WEEK)return toast('You can only reshuffle once a week.');if(trades.some(t=>t.status==='accepted'&&t.a===me&&!t.aSettled))return toast('Hang on, a swap is still finishing. Try again in a moment.');
