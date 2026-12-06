@@ -181,7 +181,7 @@ window.addEventListener('unhandledrejection',function(e){var r=e.reason;show('Pr
 <script>window.__standalone=true;window.__ready=new Promise(r=>window.__resolveReady=r);
 window.claude={use:async n=>{const x=await window.__ready;return n==='db'?x.db:n==='user'?x.user:null}};</script>
 <script>
-{
+(function(){
 const CLUBS=[
 ['Arsenal','Premier League','#EF0107','#fff','#fff','David Raya 4,William Saliba 5,Gabriel Magalhães 4,Jurriën Timber 4,Piero Hincapié 3,Riccardo Calafiori 3,Declan Rice 5,Martin Ødegaard 5,Martín Zubimendi 4,Bruno Guimarães 4,Bukayo Saka 5,Eberechi Eze 4,Viktor Gyökeres 4,Kai Havertz 3,Gabriel Martinelli 3,Noni Madueke 3,Mikel Merino 3,Ezri Konsa 3,Myles Lewis-Skelly 3,Max Dowman 2,Christos Tzolis 2'],
 ['Aston Villa','Premier League','#670E36','#95BFE5','#fff','Zion Suzuki 3,Pau Torres 3,Matty Cash 3,Ian Maatsen 3,Boubacar Kamara 3,Amadou Onana 3,John McGinn 4,Leon Goretzka 3,João Gomes 3,Johan Manzambi 3,Nicolas Jackson 3,Alejandro Garnacho 3,Emiliano Buendía 2,Aaron Wan-Bissaka 2'],
@@ -705,7 +705,7 @@ addEventListener('hashchange',route);route();
  db.collection('looks').onSnapshot(s=>{looks={};for(const d of s.docs)looks[d.id]=d.data();render();if(M?.type==='pack')openM()},()=>{});
  db.collection('trades').onSnapshot(s=>{trades=s.docs.map(d=>({id:d.id,...d.data()})).sort((x,y)=>(y.updated||0)-(x.updated||0));render();settle()},e=>{S.err=e.code;render()});
 })();
-}
+})();
 </script><script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,updateProfile,deleteUser} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
