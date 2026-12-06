@@ -1,0 +1,46 @@
+rules_version = '2';
+// Swap Shop security rules.
+// Paste this whole file into Firebase console > Firestore Database > Rules, then press Publish.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function codes() { return get(/databases/$(database)/documents/secrets/codes).data; }
+    function adminDoc() { return /databases/$(database)/documents/families/_admin; }
+    function member() { return signedIn() && exists(/databases/$(database)/documents/members/$(request.auth.uid)); }
+    function admin() { return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)); }
+    function notBanned(uid) { return !exists(adminDoc()) || !(uid in get(adminDoc()).data.get('banned', [])); }
+
+    // The group code and admin code. Only you can see these, in the Firebase console.
+    match /secrets/{d} { allow read, write: if false; }
+
+    // Joining needs the right group code, and you can't rejoin after being removed.
+    match /members/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || admin());
+      allow create: if signedIn() && request.auth.uid == uid
+                    && request.resource.data.code == codes().group
+                    && notBanned(uid);
+      allow delete: if admin();
+      allow update: if false;
+    }
+
+    // Becoming the organiser needs the admin code.
+    match /admins/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow create: if signedIn() && request.auth.uid == uid
+                    && request.resource.data.code == codes().admin;
+      allow update, delete: if false;
+    }
+
+    // Each player's cards: everyone in the group can see them, only the player (or the organiser) can change them.
+    // families/_admin holds banners and the removed list: only the organiser can change it.
+    match /families/{uid} {
+      allow read: if member();
+      allow write: if member() && (request.auth.uid == uid || admin());
+    }
+
+    match /trades/{id}  { allow read, write: if member(); }
+    match /matches/{id} { allow read, write: if member(); }
+    match /looks/{id}   { allow read, write: if member(); }
+  }
+}
