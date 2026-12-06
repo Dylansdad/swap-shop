@@ -175,6 +175,9 @@ footer{max-width:1240px;margin:auto;padding:0 max(5vw,16px) 40px;font-size:14px;
 <main id="main"><div class="empty">Opening the binder…</div></main>
 <footer>Private to the families you invite. First names only, no chat. Every swap shows in Activity so parents can see what's going on. An unofficial fan game with our own card designs, not linked to any league, club, player or card maker. Squads as of the 2026/27 summer window. <a href="#" id="signout" style="color:inherit">Sign out</a></footer>
 <div id="ov"></div><div id="toast" class="toast" hidden></div>
+<script>(function(){var shown=0;function show(t){if(shown++>2)return;var b=document.getElementById('errbox');if(!b){b=document.createElement('div');b.id='errbox';b.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:99999;background:#fff3f3;color:#7a0020;border:2px solid #c92a5a;border-radius:10px;padding:10px;font:13px/1.4 system-ui,sans-serif;white-space:pre-wrap';(document.body||document.documentElement).appendChild(b)}b.textContent+=(b.textContent?'\n':'')+'Problem: '+t}
+window.addEventListener('error',function(e){show((e.message||'error')+' (line '+(e.lineno||'?')+':'+(e.colno||'?')+')')});
+window.addEventListener('unhandledrejection',function(e){var r=e.reason;show('Promise: '+(r&&(r.message||r.code)||String(r)))});})();</script>
 <script>window.__standalone=true;window.__ready=new Promise(r=>window.__resolveReady=r);
 window.claude={use:async n=>{const x=await window.__ready;return n==='db'?x.db:n==='user'?x.user:null}};</script>
 <script>
