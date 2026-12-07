@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="ss-build" content="b1"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><meta name="ss-build" content="b2"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Swap Shop</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -390,6 +390,7 @@ document.addEventListener('visibilitychange',()=>{setPresence(document.visibilit
 addEventListener('pagehide',()=>setPresence(false,true));
 for(const ev of ['pointerdown','keydown','scroll','touchstart'])addEventListener(ev,()=>{if(document.visibilityState==='visible')setPresence(true)},{passive:true,capture:true});
 setInterval(()=>{if(tab==='league'&&!M&&S.loaded)render()},6e4);
+setInterval(()=>{if(document.visibilityState==='visible')setPresence(true,true)},2*6e4);
 function tDelta(t,id){const sd=t.a===id?'a':t.b===id?'b':null;if(!sd)return 0;const d=t[sd==='a'?'dA':'dB'];if(typeof d==='number')return d;return sum(sd==='a'?t.bGive:t.aGive)-sum(sd==='a'?t.aGive:t.bGive)}
 function gainOf(id,s,e=Infinity){let g=mp(id,s,e);for(const d of fams[id]?.bn||[])if(d.t>=s&&d.t<e)g+=+d.v||0;for(const d of fams[id]?.dl||[])if(d.t>=s&&d.t<e)g+=+d.v||0;for(const t of trades)if(done(t)&&t.acceptedAt>=s&&t.acceptedAt<e)g+=tDelta(t,id);return g}
 const total=id=>score(eff(id))+(+fams[id]?.adj||0)+mp(id);
@@ -610,7 +611,7 @@ ${cur?`<p class="mut">Last set by ${esc(nm(cur.by))} ${ago(cur.t||0)}.</p>`:''}
 <div class="acts"><button class="btn pri" data-act="lsave"${M.l.skin?'':' disabled'}>Save look</button><button class="btn" data-act="close">Cancel</button>${cur&&canWrite?'<button class="btn bad" data-act="lreset">Reset to plain</button>':''}</div>${M.l.skin?'':'<p class="mut">Pick a skin tone to save.</p>'}`}
 const openM=()=>{$('#ov').innerHTML=`<div class="ov" data-act="bg"><div class="md" role="dialog" aria-modal="true">${M.type==='wheel'?wheelForm():M.type==='daily'?dailyReveal():M.type==='pack'?packReveal():M.type==='look'?lookForm():M.type==='themes'?themeForm():offerForm()}</div></div>`};
 const closeM=()=>{M=null;$('#ov').innerHTML=''};
-async function saveFam(p){const f=fams[me];await db.doc('families/'+me).set({child:f.child,v2:true,joined:f.joined||Date.now(),wants:f.wants||[],cards:f.cards||[],theme:S.theme||f.theme||'pitch',online:!!f.online,seen:f.seen||0,adj:+f.adj||0,rsAt:f.rsAt||0,rs:f.rs||[],wm:[...new Set([...(f.wm||[]),...WM])].slice(-60),as:Math.max(+f.as||0,AS),dcAt:f.dcAt||0,dl:f.dl||[],st:f.st||null,sp:+f.sp||0,bn:f.bn||[],...p,updated:Date.now()})}
+async function saveFam(p){const f=fams[me];await db.doc('families/'+me).set({child:f.child,v2:true,joined:f.joined||Date.now(),wants:f.wants||[],cards:f.cards||[],theme:S.theme||f.theme||'pitch',online:presOn===null?!!f.online:presOn,seen:presOn?Math.max(presAt,f.seen||0):(f.seen||0),adj:+f.adj||0,rsAt:f.rsAt||0,rs:f.rs||[],wm:[...new Set([...(f.wm||[]),...WM])].slice(-60),as:Math.max(+f.as||0,AS),dcAt:f.dcAt||0,dl:f.dl||[],st:f.st||null,sp:+f.sp||0,bn:f.bn||[],...p,updated:Date.now()})}
 async function tupd(t,p,ev){const now=Date.now();await db.doc('trades/'+t.id).update({...p,log:[...(t.log||[]),{t:now,by:me,ev}].slice(-20),updated:now})}
 const T=id=>trades.find(t=>t.id===id);
 let thSaving=false;async function saveTheme(){if(thSaving||!fams[me]?.v2||!canWrite||!db)return;const want=S.theme;if(!want||fams[me].theme===want)return;thSaving=true;try{await saveFam({theme:want})}catch(e){}finally{thSaving=false}if(S.theme!==want)saveTheme()}
