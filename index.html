@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="ss-build" content="b2"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><meta name="ss-build" content="b3"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Swap Shop</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -13,6 +13,12 @@
 :root{color-scheme:light;--bg:var(--ld0);--ink:var(--ld1);--mut:var(--ld2);--card:var(--ld3);--line:var(--ld4);--pitch:#0a7a3d;--pitch2:#075f2f;--acc:#ffd400;--bad:#c92a5a;--good:#0a7a3d}
 :root[data-theme=light]{color-scheme:light;--ld0:#f2f6f1;--ld1:#0c1a11;--ld2:#4f6255;--ld3:#fff;--ld4:#d6e2da;--ld5:#e6f3ef;--ld6:#a9d3e2;--ld7:#fff8cc;--ld8:#e3f5e9;--ld9:#fde6ee;--ld10:#f1f4f2;--ld11:#e3e8e5;--ld12:#e6f0fb;--ld13:#fff6c7}:root[data-theme=dark]{color-scheme:dark;--ld0:#06150c;--ld1:#e8f3eb;--ld2:#9db3a4;--ld3:#0f2617;--ld4:#1e3d28;--ld5:#1d3b33;--ld6:#123040;--ld7:#2c2900;--ld8:#0d2f1a;--ld9:#3a0d1c;--ld10:#0b1d12;--ld11:#132a1c;--ld12:#0f2236;--ld13:#2c2900}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+#ntfs{position:fixed;left:0;right:0;top:0;z-index:9998;display:flex;flex-direction:column;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top,0px) + 10px) 10px 0;pointer-events:none}
+.ntf{pointer-events:auto;display:flex;align-items:center;width:100%;max-width:520px;background:#ffd400;color:#111;border-radius:14px;box-shadow:0 6px 20px rgba(0,0,0,.28);transform:translateY(-130%);opacity:0;transition:transform .25s ease,opacity .25s ease}
+.ntf.in{transform:none;opacity:1}.ntf.out{transform:translateY(-130%);opacity:0}
+.ntf-go{flex:1;color:inherit;text-decoration:none;padding:12px 14px;font-size:15px;line-height:1.35}
+.ntf-tap{display:block;font-size:12.5px;opacity:.7;margin-top:2px}
+.ntf-x{background:none;border:0;color:#111;font-size:18px;padding:12px 14px;cursor:pointer;min-width:44px;min-height:44px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
 h1{font-size:clamp(36px,6vw,52px);font-weight:800}h2{font-size:30px;font-weight:800}h3{font-size:22px;font-weight:700}
@@ -475,6 +481,13 @@ const BUILD=document.querySelector('meta[name=ss-build]')?.content||'';let updSh
 async function checkUpdate(){if(!window.__standalone||updShown||Date.now()-updAt<6e4)return;updAt=Date.now();try{const t=await fetch('./?u='+Date.now(),{cache:'no-store'}).then(r=>r.text());const m=t.match(/name="ss-build" content="([^"]+)"/);if(m&&BUILD&&m[1]!==BUILD){updShown=true;const b=document.createElement('button');b.type='button';b.className='updbar';b.textContent='New version of Swap Shop ready. Tap to update';b.onclick=hardReload;b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:9999;background:#ffd400;color:#111;border:0;border-radius:999px;padding:12px 18px;font:600 15px system-ui,sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.25);max-width:92vw';document.body.appendChild(b)}}catch(e){}}
 setInterval(checkUpdate,5*6e4);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});setTimeout(checkUpdate,3e4);
 if(/[?&]r=\d/.test(location.search))history.replaceState(null,'',location.pathname+location.hash);
+let seenT=null,seenM=null;
+function newIn(list,seen,fn){if(!me)return seen;if(seen===null)return new Set(list.map(x=>x.id));list.forEach(x=>{if(!seen.has(x.id)){seen.add(x.id);if(document.visibilityState==='visible')fn(x)}});return seen}
+function notify(html,href){let box=document.getElementById('ntfs');if(!box){box=document.createElement('div');box.id='ntfs';document.body.appendChild(box)}
+const n=document.createElement('div');n.className='ntf';n.setAttribute('role','status');n.innerHTML=`<a class="ntf-go" href="${href}">${html}<span class="ntf-tap">Tap to see</span></a><button type="button" class="ntf-x" aria-label="Close">✕</button>`;
+const bye=()=>{if(!n.isConnected)return;n.classList.add('out');setTimeout(()=>n.remove(),250)};
+n.querySelector('.ntf-x').onclick=e=>{e.preventDefault();e.stopPropagation();bye()};n.querySelector('.ntf-go').onclick=()=>bye();
+box.appendChild(n);requestAnimationFrame(()=>n.classList.add('in'));setTimeout(bye,5000);try{SFX.chime()}catch(e){}}
 let PREFS={};function savePrefs(p){PREFS={...PREFS,...p,t:Date.now()};if(!window.__standalone||!db||!me)return;db.doc('prefs/'+me).set(PREFS).catch(()=>{})}
 const SND={ctx:null,on:(()=>{try{return localStorage.getItem('ss-snd')!=='0'}catch(e){return true}})()};
 function actx(){try{if(!SND.ctx){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;SND.ctx=new C()}if(SND.ctx.state==='suspended')SND.ctx.resume().catch(()=>{});return SND.ctx}catch(e){return null}}
@@ -711,9 +724,9 @@ addEventListener('hashchange',route);route();
  me=user?await user.id():null;isOwner=user?!!(await user.isOwner()):false;const cw=user?await user.can('data.write'):null;canWrite=cw!==false;
  if(window.__standalone&&me)db.doc('prefs/'+me).onSnapshot(s=>{const d=s.exists?s.data():null;if(!d)return;PREFS=d;let ch=false;if(d.theme&&d.theme!==S.theme){S.theme=d.theme;ch=true;try{localStorage.setItem('ss-theme',d.theme)}catch(e){}}if(typeof d.snd==='boolean'&&d.snd!==SND.on){SND.on=d.snd;ch=true;try{localStorage.setItem('ss-snd',d.snd?'1':'0')}catch(e){}}if(ch)render()},()=>{});
  db.collection('families').onSnapshot(s=>{fams={};banner=null;settings={banned:[]};for(const d of s.docs){if(d.id==='_admin'){const a=d.data();banner=a.banner||null;settings={banned:Array.isArray(a.banned)?a.banned:[],names:a.names||{}};continue}fams[d.id]=d.data()}S.loaded=true;if(!s.metadata.fromCache)clearTimeout(timer);render();if(M?.type==='pack')openM();settle();if(!presInit&&fams[me]?.v2&&document.visibilityState!=='hidden'){presInit=true;setPresence(true,true)}if(fams[me]?.v2&&fams[me].st?.d!==dk()&&document.visibilityState!=='hidden')bumpStreak();},e=>{clearTimeout(timer);S.err=e.code;render()});
- db.collection('matches').onSnapshot(s=>{matches=s.docs.map(d=>({id:d.id,...d.data()}));render();autoWatch()},()=>{});
+ db.collection('matches').onSnapshot(s=>{matches=s.docs.map(d=>({id:d.id,...d.data()}));seenM=newIn(matches.filter(m=>m.status==='challenge'&&m.b===me),seenM,m=>notify(`⚽ <b>${esc(tname(m.a))}</b> has challenged you to a match`,'#match'));render();autoWatch()},()=>{});
  db.collection('looks').onSnapshot(s=>{looks={};for(const d of s.docs)looks[d.id]=d.data();render();if(M?.type==='pack')openM()},()=>{});
- db.collection('trades').onSnapshot(s=>{trades=s.docs.map(d=>({id:d.id,...d.data()})).sort((x,y)=>(y.updated||0)-(x.updated||0));render();settle()},e=>{S.err=e.code;render()});
+ db.collection('trades').onSnapshot(s=>{trades=s.docs.map(d=>({id:d.id,...d.data()})).sort((x,y)=>(y.updated||0)-(x.updated||0));seenT=newIn(trades.filter(t=>t.status==='offered'&&t.b===me),seenT,t=>notify(`🔁 <b>${esc(tname(t.a))}</b> has offered you a swap`,'#trades'));render();settle()},e=>{S.err=e.code;render()});
 })();
 })();
 </script><script type="module">
