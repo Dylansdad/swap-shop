@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="ss-build" content="b10"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><meta name="ss-build" content="b11"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Swap Shop</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -109,11 +109,11 @@ textarea{font:16px Barlow,sans-serif;padding:10px 12px;border-radius:10px;border
 .sb-teams li .gl{font-size:.8em;margin-left:4px;display:inline-block;line-height:1}
 .sb-teams li.yc::after{content:"";display:inline-block;width:8px;height:11px;background:#ffd400;border-radius:2px;margin-left:6px;vertical-align:-1px}.sb-teams li.rc{text-decoration:line-through;opacity:.6}.sb-teams li.rc::after{content:"";display:inline-block;width:8px;height:11px;background:#e3263f;border-radius:2px;margin-left:6px}
 .sb-feed{list-style:none;margin:0;padding:0;max-height:150px;overflow:auto;font-size:15px}.sb-feed li{padding:6px 2px;border-bottom:1px solid #1d2c44}.sb-feed .f-goal{color:#7ef0a3;font-weight:700}.sb-feed .f-red{color:#ff8a9a}.sb-feed .f-yellow{color:#ffe27a}.sb-feed .f-ko,.sb-feed .f-ht,.sb-feed .f-ft{color:#9fb3cc;font-weight:700}
-.sb-pop{position:fixed;left:50%;top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);transform:translate(-50%,0);width:max-content;max-width:92vw;min-width:230px;z-index:25;text-align:center;padding:18px 22px;border-radius:18px;background:#fff;color:#0c1a11;box-shadow:0 14px 40px rgba(0,0,0,.45);animation:pop .35s ease-out}
+.sb-pop{position:fixed;left:50%;top:75%;transform:translate(-50%,-50%);width:max-content;max-width:92vw;min-width:230px;z-index:25;text-align:center;padding:18px 22px;border-radius:18px;background:#fff;color:#0c1a11;box-shadow:0 14px 40px rgba(0,0,0,.45);animation:pop .35s ease-out}
 .sb-pop .big{font:800 40px/1 "Barlow Condensed",sans-serif;margin:4px 0}.sb-pop .sm{font-size:14px;color:#4f6255}.sb-pop.p-goal{background:#ffd400}.sb-pop.p-goal .big{font-size:54px}.sb-pop.p-whistle{background:#e9f2ff}
 .crd{display:inline-block;width:34px;height:46px;border-radius:5px;transform:rotate(-8deg);box-shadow:0 3px 8px rgba(0,0,0,.3)}.crd.y{background:#ffd400}.crd.r{background:#e3263f}
 .sb-end{position:absolute;inset:0;background:rgba(10,18,29,.95);display:grid;place-content:center;text-align:center;gap:6px;padding:20px;border-radius:20px}.sb-end .big{font:800 52px/1 "Barlow Condensed",sans-serif;color:#ffd400}.sb-end p{margin:4px 0 12px;font-size:18px}
-@keyframes pop{from{transform:translate(-50%,30px) scale(.8);opacity:0}to{transform:translate(-50%,0) scale(1);opacity:1}}
+@keyframes pop{from{transform:translate(-50%,-50%) scale(.7);opacity:0}to{transform:translate(-50%,-50%) scale(1);opacity:1}}
 @media(prefers-reduced-motion:reduce){.sb-pop{animation:none}}
 .tag.sw{background:var(--acc);color:#111}.alg{margin:18px 0 8px}.alb>.grid{padding:0 14px 14px}.prog{height:6px;border-radius:99px;background:var(--line);margin-top:6px;overflow:hidden}.prog i{display:block;height:100%;background:var(--pitch)}
 .tc.miss{background:var(--ld10);border-style:dashed}.tc.miss .tc-top{background:var(--ld11)}.tc.miss.dim{opacity:.6}
@@ -569,7 +569,7 @@ function play(m,off=0){stopPlay();if(!m?.aTeam||!m?.bTeam)return;markWatched(m.i
 <ul class="sb-feed" id="feed" aria-live="polite"></ul><div class="sb-pop" id="pop" hidden></div><div class="sb-end" id="sbend" hidden></div></div>`;
  document.body.appendChild(el);const DUR=30000;off=Math.max(0,Math.min(off||0,DUR-500));const t0=performance.now()-off,startMin=Math.floor(off/DUR*90);let i=0;PL={el,raf:0,pt:0,m,sim};
  const q=s=>el.querySelector(s),side=t=>t==='a'?A:B;
- const pop=(cls,html,ms=1100)=>{const p=q('#pop');p.className='sb-pop '+cls;p.innerHTML=html;p.hidden=false;clearTimeout(PL.pt);PL.pt=setTimeout(()=>{if(PL)p.hidden=true},ms)};
+ const pop=(cls,html,ms=1100)=>{const p=q('#pop');p.className='sb-pop '+cls;p.innerHTML=html;p.hidden=false;{const sb=PL?.el?.querySelector('.sb'),vh=window.innerHeight,bt=sb?Math.min(sb.getBoundingClientRect().bottom,vh):vh,h=p.offsetHeight||150,gap=vh-bt;p.style.top=(gap>=h+16?bt+gap/2:vh-h/2-18)+'px'}clearTimeout(PL.pt);PL.pt=setTimeout(()=>{if(PL)p.hidden=true},ms)};
  const show=(e,anim)=>{let txt='';
   if(anim){if(e.k==='goal')SFX.goal();else if(e.k==='yellow'||e.k==='red')SFX.card();else if(e.k==='ko')SFX.whistle(1);else if(e.k==='ht')SFX.whistle(2);else if(e.k==='ft')SFX.whistle(3)}
   if(e.k==='goal'){q('#sga').textContent=e.sa;q('#sgb').textContent=e.sb;{const li=q(`#pl-${e.t}-${CSS.escape(e.c.id)}`);if(li)li.insertAdjacentHTML('beforeend','<span class="gl" aria-label="goal">⚽</span>')}txt=`${e.m}' Goal! ${e.c.p} (${side(e.t)})`;if(anim)pop('p-goal',`<div class="big">GOAL!</div><div>${esc(e.c.p)}</div><div class="sm">${esc(side(e.t))} · ${e.m}'</div><div class="sm">${e.sa}–${e.sb}</div>`)}
