@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="ss-build" content="b8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><meta name="ss-build" content="b9"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Swap Shop</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -555,7 +555,9 @@ ${out.length?`<h3 style="margin:20px 0 8px">Challenges you sent</h3><ul class="m
 ${recent.length?`<details class="past" id="mres"${S.resOpen?' open':''}><summary><h2>Your results</h2><span class="bdg">${recent.length}</span><svg class="chev" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><ul class="mems">${recent.map(res).join('')}</ul></details>`:''}${mbar}`}
 /* scoreboard */
 let PL=null;
-function autoWatch(){if(PL||!me||!S.loaded||document.visibilityState==='hidden')return;const m=unwatched().sort((a,b)=>(a.t||0)-(b.t||0))[0];if(!m)return;const off=Date.now()-(m.t||0);if(off<-5000||off>60000)return;play(m,Math.max(0,off<29000?off:0))}
+let seenMW=null,pendW=[];
+function trackNewMatches(){if(!me)return;const d=matches.filter(m=>mDone(m)&&m.a===me&&m.b!==CPU);if(seenMW===null){seenMW=new Set(d.map(m=>m.id));return}for(const m of d)if(!seenMW.has(m.id)){seenMW.add(m.id);pendW.push({id:m.id,at:Date.now()})}}
+function autoWatch(){if(PL||!me||!S.loaded||document.visibilityState==='hidden')return;const w=watched();pendW=pendW.filter(x=>!w.has(x.id)&&Date.now()-x.at<18e4&&matches.some(m=>m.id===x.id));if(pendW.length){const id=pendW.shift().id;play(matches.find(x=>x.id===id),0);return}const m=unwatched().sort((a,b)=>(a.t||0)-(b.t||0))[0];if(!m)return;const off=Date.now()-(m.t||0);if(off<-120000||off>90000)return;play(m,Math.max(0,off>0&&off<29000?off:0))}
 function stopPlay(){if(!PL)return;cancelAnimationFrame(PL.raf);clearTimeout(PL.pt);PL.el.remove();PL=null}
 function play(m,off=0){stopPlay();if(!m?.aTeam||!m?.bTeam)return;markWatched(m.id);const sim=simulate(m.seed,m.aTeam,m.bTeam),A=tname(m.a),B=tname(m.b);
  const li=(t,x)=>t.map(c=>`<li id="pl-${x}-${esc(c.id)}">${esc(c.p)}</li>`).join('');
@@ -728,7 +730,7 @@ addEventListener('hashchange',route);route();
  me=user?await user.id():null;isOwner=user?!!(await user.isOwner()):false;const cw=user?await user.can('data.write'):null;canWrite=cw!==false;
  if(window.__standalone&&me)db.doc('prefs/'+me).onSnapshot(s=>{const d=s.exists?s.data():null;if(!d)return;PREFS=d;let ch=false;if(d.theme&&d.theme!==S.theme){S.theme=d.theme;ch=true;try{localStorage.setItem('ss-theme',d.theme)}catch(e){}}if(typeof d.snd==='boolean'&&d.snd!==SND.on){SND.on=d.snd;ch=true;try{localStorage.setItem('ss-snd',d.snd?'1':'0')}catch(e){}}if(ch)render()},()=>{});
  db.collection('families').onSnapshot(s=>{fams={};banner=null;settings={banned:[]};for(const d of s.docs){if(d.id==='_admin'){const a=d.data();banner=a.banner||null;settings={banned:Array.isArray(a.banned)?a.banned:[],names:a.names||{}};continue}fams[d.id]=d.data()}S.loaded=true;if(!s.metadata.fromCache)clearTimeout(timer);render();if(M?.type==='pack')openM();settle();if(!presInit&&fams[me]?.v2&&document.visibilityState!=='hidden'){presInit=true;setPresence(true,true)}if(fams[me]?.v2&&(fams[me].st?.d!==dk()||fams[me].wd!==dk())&&document.visibilityState!=='hidden')bumpStreak();},e=>{clearTimeout(timer);S.err=e.code;render()});
- db.collection('matches').onSnapshot(s=>{matches=s.docs.map(d=>({id:d.id,...d.data()}));seenM=newIn(matches.filter(m=>m.status==='challenge'&&m.b===me),seenM,m=>notify(`⚽ <b>${esc(tname(m.a))}</b> has challenged you to a match`,'#match'));render();autoWatch()},()=>{});
+ db.collection('matches').onSnapshot(s=>{matches=s.docs.map(d=>({id:d.id,...d.data()}));trackNewMatches();seenM=newIn(matches.filter(m=>m.status==='challenge'&&m.b===me),seenM,m=>notify(`⚽ <b>${esc(tname(m.a))}</b> has challenged you to a match`,'#match'));render();autoWatch()},()=>{});
  db.collection('looks').onSnapshot(s=>{looks={};for(const d of s.docs)looks[d.id]=d.data();render();if(M?.type==='pack')openM()},()=>{});
  db.collection('trades').onSnapshot(s=>{trades=s.docs.map(d=>({id:d.id,...d.data()})).sort((x,y)=>(y.updated||0)-(x.updated||0));seenT=newIn(trades.filter(t=>t.status==='offered'&&t.b===me),seenT,t=>notify(`🔁 <b>${esc(tname(t.a))}</b> has offered you a swap`,'#trades'));render();settle()},e=>{S.err=e.code;render()});
 })();
