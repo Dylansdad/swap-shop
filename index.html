@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="ss-build" content="b7"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><meta name="ss-build" content="b8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Swap Shop</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -40,7 +40,7 @@ main{max-width:1240px;margin:auto;padding:24px max(5vw,16px) 48px}
 input,select{font:16px Barlow,sans-serif;min-height:44px;padding:8px 12px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);width:100%}
 label{display:block;font-weight:600;margin:12px 0 4px}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-bottom:18px}
-.stat{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px 16px}.stat b{display:block;font:800 clamp(30px,5vw,40px)/1 "Barlow Condensed",sans-serif}.stat span{font-size:14px;color:var(--mut)}.pwdl{grid-template-columns:repeat(5,1fr);gap:8px}.pwdl .stat{text-align:center;padding:10px 6px}.pwdl .stat span .k{display:inline;font:800 14px Barlow,sans-serif;color:var(--ink)}
+.stat{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px 16px}.stat b{display:block;font:800 clamp(30px,5vw,40px)/1 "Barlow Condensed",sans-serif}.stat span{font-size:14px;color:var(--mut)}.pwdl{grid-template-columns:repeat(5,1fr);gap:8px}.pwdl .stat{text-align:center;padding:10px 6px}.pwdl .stat span.k{font-weight:700;color:var(--ink)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
 @media(max-width:600px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
 .tc{position:relative;display:flex;flex-direction:column;background:var(--card);border:3px solid var(--line);border-radius:14px;overflow:hidden;cursor:pointer;transition:transform .15s}
@@ -530,7 +530,7 @@ function matchV(){const my=mine().slice().sort((a,b)=>pr(b)-pr(a)),inc=matches.f
  for(const id of [...MS.pick])if(!my.some(c=>c.id===id))MS.pick.delete(id);
  const team=my.filter(c=>MS.pick.has(c.id)),others=Object.keys(fams).filter(i=>i!==me&&fams[i].v2),recent=matches.filter(m=>mDone(m)&&(m.a===me||m.b===me)).sort((a,b)=>b.t-a.t).slice(0,10),uw=unwatched();
  const ms=mStart(),mm=matches.filter(m=>mDone(m)&&(m.t||0)>=ms&&(m.a===me||m.b===me)),mW=mm.filter(m=>m.res.w===(m.a===me?'a':'b')).length,mD=mm.filter(m=>!m.res.w).length,mL=mm.length-mW-mD,mP=mm.reduce((t,m)=>{const sd=m.a===me?'a':'b';return t+(m.res.w===sd?mpts(m):m.res.w?-mpts(m):0)},0);
- const pwdl=`<h3 style="margin:0 0 8px">${new Date().toLocaleDateString('en-GB',{month:'long'})} record</h3><div class="stats pwdl">${[['P','Played',mm.length,''],['W','Won',mW,'up'],['D','Drawn',mD,''],['L','Lost',mL,'down'],['Pts','Points',mP,mP>0?'up':'down']].map(([k,l,n,c])=>`<div class="stat" title="${l}"><b class="${n?c:''}">${k==='Pts'&&n>0?'+':''}${String(n).replace('-','−')}</b><span>${k==='Pts'?'':`<b class="k">${k}</b> `}${l}</span></div>`).join('')}</div>`;
+ const pwdl=`<h3 style="margin:0 0 8px">${new Date().toLocaleDateString('en-GB',{month:'long'})} record</h3><div class="stats pwdl">${[['P','Played',mm.length,''],['W','Won',mW,'up'],['D','Drawn',mD,''],['L','Lost',mL,'down'],['Pts','Points',mP,mP>0?'up':'down']].map(([k,l,n,c])=>`<div class="stat" title="${l}"><b class="${n?c:''}">${k==='Pts'&&n>0?'+':''}${String(n).replace('-','−')}</b><span class="k">${l}</span></div>`).join('')}</div>`;
  const res=m=>{const side=m.a===me?'a':'b',o=side==='a'?m.b:m.a,mine_=side==='a'?m.res.ga:m.res.gb,th=side==='a'?m.res.gb:m.res.ga,won=m.res.w===side,lost=m.res.w&&!won;
   return `<li class="mr"><div><b>You ${mine_}–${th} ${esc(tname(o))}</b><br><span class="mut" style="font-size:14px">${ago(m.t)}</span></div><span class="rtag ${won?'w':lost?'l':'d'}">${won?`Won +${mpts(m)}`:lost?`Lost −${mpts(m)}`:'Draw'}</span></li>`};
  let go='';if(acc){const on=isOn(fams[acc.a]);go=`<button class="btn pri" data-act="mgo"${team.length===5&&on?'':' disabled'}>Kick off against ${esc(tname(acc.a))}</button><button class="btn" data-act="maccx">Back</button>${on?'':`<span class="mut">${esc(tname(acc.a))} has gone offline. Kick off when they're back online.</span>`}`}
