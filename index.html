@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="ss-build" content="b11"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><meta name="ss-build" content="b12"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Swap Shop</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -465,6 +465,7 @@ function admin(){if(!isOwner)return '<div class="empty">Only the Swap Shop owner
 const ids=Object.keys(fams).filter(i=>fams[i].v2),ban=settings.banned||[];
 const mem=ids.map(id=>{const f=fams[id],open=trades.filter(t=>t.status==='offered'&&(t.a===id||t.b===id)).length,c=RM.confirm===id;
  return `<li class="mem"><div><b>${esc(f.child)}</b>${id===me?' <span class="mut">(you)</span>':''}<br><span class="mut" style="font-size:14px">${eff(id).length} cards · ${score(eff(id))} pts · joined ${new Date(f.joined||0).toLocaleDateString('en-GB')}${open?` · ${open} open offer${open>1?'s':''}`:''}</span></div>
+ <button class="btn" data-act="xcpu" data-id="${esc(id)}" title="Give one extra computer match today">+1 computer match${fams[id].xc?.d===dk()&&fams[id].xc.n?` (${fams[id].xc.n} given)`:''}</button>
  ${id===me?'':c?`<div class="acts" style="margin:0"><button class="btn bad" data-act="rmyes" data-id="${esc(id)}">Yes, remove</button><button class="btn" data-act="rmno">Cancel</button></div>`:`<button class="btn bad" data-act="rm" data-id="${esc(id)}">Remove</button>`}
  ${c?`<p class="note" style="flex-basis:100%">This deletes ${esc(f.child)}'s cards, cancels their open offers and stops them joining again. Past swaps stay in Activity.</p>`:''}</li>`}).join('');
 return `<div class="bar"><div><h2>Admin</h2><div class="mut">Only you can see this page.</div></div></div>${window.__standalone?`<div class="panel" style="margin-bottom:16px"><h3>Refresh the app</h3><p class="mut" style="margin:4px 0 10px">Reloads Swap Shop and fetches the newest version. Handy in the home-screen app, which has no refresh button.</p><button class="btn pri" data-act="reload">Refresh now</button></div>`:''}
@@ -489,6 +490,7 @@ const n=document.createElement('div');n.className='ntf';n.setAttribute('role','s
 const bye=()=>{if(!n.isConnected)return;n.classList.add('out');setTimeout(()=>n.remove(),250)};
 n.querySelector('.ntf-x').onclick=e=>{e.preventDefault();e.stopPropagation();bye()};n.querySelector('.ntf-go').onclick=()=>bye();
 box.appendChild(n);requestAnimationFrame(()=>n.classList.add('in'));setTimeout(bye,5000);try{SFX.chime()}catch(e){}}
+const cpuMax=id=>{const x=fams[id]?.xc;return 10+(x&&x.d===dk()?+x.n||0:0)};
 let PREFS={};function savePrefs(p){PREFS={...PREFS,...p,t:Date.now()};if(!window.__standalone||!db||!me)return;db.doc('prefs/'+me).set(PREFS).catch(()=>{})}
 const SND={ctx:null,on:(()=>{try{return localStorage.getItem('ss-snd')!=='0'}catch(e){return true}})()};
 function actx(){try{if(!SND.ctx){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;SND.ctx=new C()}if(SND.ctx.state==='suspended')SND.ctx.resume().catch(()=>{});return SND.ctx}catch(e){return null}}
@@ -526,7 +528,7 @@ const WM=new Set();
 const unwatched=()=>{const w=watched();return matches.filter(m=>mDone(m)&&m.a===me&&m.b!==CPU&&!w.has(m.id))};
 const dayStart=()=>{const d=new Date();d.setHours(0,0,0,0);return d.getTime()};
 function matchV(){const my=mine().slice().sort((a,b)=>pr(b)-pr(a)),inc=matches.filter(m=>m.status==='challenge'&&m.b===me),out=matches.filter(m=>m.status==='challenge'&&m.a===me);
- const cpuLeft=Math.max(0,10-matches.filter(m=>m.a===me&&m.b===CPU&&(m.t||0)>=dayStart()).length),acc=MS.acc&&matches.find(m=>m.id===MS.acc&&m.status==='challenge');if(MS.acc&&!acc)MS.acc=null;
+ const cpuLeft=Math.max(0,cpuMax(me)-matches.filter(m=>m.a===me&&m.b===CPU&&(m.t||0)>=dayStart()).length),acc=MS.acc&&matches.find(m=>m.id===MS.acc&&m.status==='challenge');if(MS.acc&&!acc)MS.acc=null;
  for(const id of [...MS.pick])if(!my.some(c=>c.id===id))MS.pick.delete(id);
  const team=my.filter(c=>MS.pick.has(c.id)),others=Object.keys(fams).filter(i=>i!==me&&fams[i].v2),recent=matches.filter(m=>mDone(m)&&(m.a===me||m.b===me)).sort((a,b)=>b.t-a.t).slice(0,10),uw=unwatched();
  const ms=mStart(),mm=matches.filter(m=>mDone(m)&&(m.t||0)>=ms&&(m.a===me||m.b===me)),mW=mm.filter(m=>m.res.w===(m.a===me?'a':'b')).length,mD=mm.filter(m=>!m.res.w).length,mL=mm.length-mW-mD,mP=mm.reduce((t,m)=>{const sd=m.a===me?'a':'b';return t+(m.res.w===sd?mpts(m):m.res.w?-mpts(m):0)},0);
@@ -630,7 +632,7 @@ ${cur?`<p class="mut">Last set by ${esc(nm(cur.by))} ${ago(cur.t||0)}.</p>`:''}
 <div class="acts"><button class="btn pri" data-act="lsave"${M.l.skin?'':' disabled'}>Save look</button><button class="btn" data-act="close">Cancel</button>${cur&&canWrite?'<button class="btn bad" data-act="lreset">Reset to plain</button>':''}</div>${M.l.skin?'':'<p class="mut">Pick a skin tone to save.</p>'}`}
 const openM=()=>{$('#ov').innerHTML=`<div class="ov" data-act="bg"><div class="md" role="dialog" aria-modal="true">${M.type==='wheel'?wheelForm():M.type==='daily'?dailyReveal():M.type==='pack'?packReveal():M.type==='look'?lookForm():M.type==='themes'?themeForm():offerForm()}</div></div>`};
 const closeM=()=>{M=null;$('#ov').innerHTML=''};
-async function saveFam(p){const f=fams[me];await db.doc('families/'+me).set({child:f.child,v2:true,joined:f.joined||Date.now(),wants:f.wants||[],cards:f.cards||[],theme:S.theme||f.theme||'pitch',online:presOn===null?!!f.online:presOn,seen:presOn?Math.max(presAt,f.seen||0):(f.seen||0),adj:+f.adj||0,rsAt:f.rsAt||0,rs:f.rs||[],wm:[...new Set([...(f.wm||[]),...WM])].slice(-60),as:Math.max(+f.as||0,AS),dcAt:f.dcAt||0,dl:f.dl||[],st:f.st||null,wd:f.wd||'',sp:+f.sp||0,bn:f.bn||[],...p,updated:Date.now()})}
+async function saveFam(p){const f=fams[me];await db.doc('families/'+me).set({child:f.child,v2:true,joined:f.joined||Date.now(),wants:f.wants||[],cards:f.cards||[],theme:S.theme||f.theme||'pitch',online:presOn===null?!!f.online:presOn,seen:presOn?Math.max(presAt,f.seen||0):(f.seen||0),adj:+f.adj||0,rsAt:f.rsAt||0,rs:f.rs||[],wm:[...new Set([...(f.wm||[]),...WM])].slice(-60),as:Math.max(+f.as||0,AS),dcAt:f.dcAt||0,dl:f.dl||[],st:f.st||null,wd:f.wd||'',xc:f.xc||null,sp:+f.sp||0,bn:f.bn||[],...p,updated:Date.now()})}
 async function tupd(t,p,ev){const now=Date.now();await db.doc('trades/'+t.id).update({...p,log:[...(t.log||[]),{t:now,by:me,ev}].slice(-20),updated:now})}
 const T=id=>trades.find(t=>t.id===id);
 let thSaving=false;async function saveTheme(){if(thSaving||!fams[me]?.v2||!canWrite||!db)return;const want=S.theme;if(!want||fams[me].theme===want)return;thSaving=true;try{await saveFam({theme:want})}catch(e){}finally{thSaving=false}if(S.theme!==want)saveTheme()}
@@ -675,7 +677,7 @@ mwatch:el=>play(matches.find(m=>m.id===el.dataset.id)),mskip:()=>PL?.skip?.(),mc
 mgo:()=>run(async()=>{const team=mine().filter(c=>MS.pick.has(c.id)).map(({id,p,c,l,s,r})=>({id,p,c,l:l||lg({c}),s,r}));if(team.length!==5)return toast('Pick 5 players first.');const now=Date.now();
  if(MS.acc){const m=matches.find(x=>x.id===MS.acc);if(!m||m.status!=='challenge'){MS.acc=null;return toast('That challenge has gone.')}if(!isOn(fams[m.a]))return toast(tname(m.a)+' has gone offline. Try again when they\'re back.');const r=simulate(m.seed,m.aTeam,team);
   const full={...m,bTeam:team,status:'done',res:{ga:r.ga,gb:r.gb,w:r.w},t:now};await db.doc('matches/'+m.id).update({bTeam:team,status:'done',res:full.res,t:now});MS.acc=null;MS.pick.clear();play(full);return}
- if(MS.opp===CPU){if(matches.filter(m=>m.a===me&&m.b===CPU&&(m.t||0)>=dayStart()).length>=10)return toast('No computer matches left today. Try a friend!');
+ if(MS.opp===CPU){if(matches.filter(m=>m.a===me&&m.b===CPU&&(m.t||0)>=dayStart()).length>=cpuMax(me))return toast('No computer matches left today. Try a friend!');
   const seed=Math.floor(Math.random()*2**31),bTeam=cpuTeam(team,mulberry(seed^0x5bd1e995)),r=simulate(seed,team,bTeam),id=gid();
   const full={id,a:me,b:CPU,aTeam:team,bTeam,seed,status:'done',res:{ga:r.ga,gb:r.gb,w:r.w},t:now,created:now};const {id:_x,...doc}=full;await db.doc('matches/'+id).set(doc);MS.pick.clear();play(full);return}
  if(!fams[MS.opp])return toast('Pick who to play.');if(!isOn(fams[MS.opp]))return toast(tname(MS.opp)+" isn't online right now.");
@@ -683,6 +685,7 @@ mgo:()=>run(async()=>{const team=mine().filter(c=>MS.pick.has(c.id)).map(({id,p,
 bandis:()=>{try{localStorage.setItem('ss-ban',banner.t)}catch(e){}render()},
 banoff:()=>run(async()=>{await admSave({banner:null});toast('Banner taken down')}),
 rm:el=>{RM.confirm=el.dataset.id;render()},rmno:()=>{RM.confirm=null;render()},
+xcpu:el=>run(async()=>{const id=el.dataset.id,f=fams[id];if(!isOwner||!f)return;const n=(f.xc?.d===dk()?+f.xc.n||0:0)+1;await db.doc('families/'+id).update({xc:{d:dk(),n}});toast(`${f.child} can play ${n} extra computer match${n>1?'es':''} today.`)}),
 rmyes:el=>run(async()=>{const id=el.dataset.id,name=fams[id]?.child||'Member';RM.confirm=null;
  await admSave({banned:[...new Set([...(settings.banned||[]),id])],names:{...(settings.names||{}),[id]:name}});
  for(const t of trades.filter(t=>t.status==='offered'&&(t.a===id||t.b===id)))await tupd(t,{status:'cancelled'},'cancelled');
