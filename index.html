@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="ss-build" content="b15"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><meta name="ss-build" content="b16"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Swap Shop</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -622,7 +622,7 @@ const w=$('#who');if(fams[me]?.v2){w.hidden=false;w.textContent='Collecting as '
 const m=$('#main');
 if(S.nodb||!me&&S.loaded){m.innerHTML='<div class="empty"><h3>Sign in to play</h3><p>Open this page signed in to Claude, from the link the Swap Shop owner shared with you.</p></div>';return}
 if(S.err){m.innerHTML='<div class="empty"><h3>The Swap Shop can\'t be reached</h3><p>Try again in a little while.</p></div>';return}
-if(!S.loaded){m.innerHTML=`<div class="empty">${S.slow?'Still connecting… the binder can\'t be reached yet.':'Opening the binder…'}</div>`;return}
+if(!S.loaded){m.innerHTML=`<div class="empty">${S.slow?`Still connecting… the binder can't be reached yet.${window.__standalone?'<div style="margin-top:14px"><button class="btn pri" data-act="reload">Try again</button></div>':''}`:'Opening the binder…'}</div>`;return}
 if(me&&(settings.banned||[]).includes(me)&&!isOwner){m.innerHTML='<div class="empty"><h3>Your Swap Shop account has been removed</h3><p>Ask a grown-up if you think this is a mistake.</p></div>';return}
 if(tab==='admin'){m.innerHTML=bannerHTML()+admin();return}
 if(tab==='rules'){m.innerHTML=bannerHTML()+rules();return}
@@ -754,12 +754,12 @@ document.addEventListener('submit',e=>{e.preventDefault();const f=e.target,d=Obj
 });
 const route=()=>{const h=location.hash.slice(1);tab=TABS.some(t=>t[0]===h)||h==='rules'||h==='admin'?h:'binder';S.q='';S.club='';S.lg='';if(M?.type==='offer')closeM();$('#main').innerHTML='';render()};
 addEventListener('hashchange',route);route();
-(async()=>{const timer=setTimeout(()=>{if(!S.loaded){S.slow=true;render()}},10000);
+(async()=>{const timer=setTimeout(()=>{if(!S.loaded){S.slow=true;render();if(window.__standalone){let n=0;try{n=+sessionStorage.getItem('ss-retry')||0}catch(e){}if(n<1){try{sessionStorage.setItem('ss-retry',String(n+1))}catch(e){}hardReload()}}}},8000);
  db=window.claude?.use?await claude.use('db'):null;user=window.claude?.use?await claude.use('user'):null;
  if(!db){clearTimeout(timer);S.nodb=true;render();return}
  me=user?await user.id():null;isOwner=user?!!(await user.isOwner()):false;const cw=user?await user.can('data.write'):null;canWrite=cw!==false;
  if(window.__standalone&&me)db.doc('prefs/'+me).onSnapshot(s=>{const d=s.exists?s.data():null;if(!d)return;PREFS=d;let ch=false;if(d.theme&&d.theme!==S.theme){S.theme=d.theme;ch=true;try{localStorage.setItem('ss-theme',d.theme)}catch(e){}}if(typeof d.snd==='boolean'&&d.snd!==SND.on){SND.on=d.snd;ch=true;try{localStorage.setItem('ss-snd',d.snd?'1':'0')}catch(e){}}if(ch)render()},()=>{});
- db.collection('families').onSnapshot(s=>{fams={};banner=null;settings={banned:[]};for(const d of s.docs){if(d.id==='_admin'){const a=d.data();banner=a.banner||null;settings={banned:Array.isArray(a.banned)?a.banned:[],names:a.names||{}};continue}fams[d.id]=d.data()}S.loaded=true;if(!s.metadata.fromCache)clearTimeout(timer);render();if(M?.type==='pack')openM();settle();if(!presInit&&fams[me]?.v2&&document.visibilityState!=='hidden'){presInit=true;setPresence(true,true)}if(fams[me]?.v2&&(fams[me].st?.d!==dk()||fams[me].wd!==dk())&&document.visibilityState!=='hidden')bumpStreak();if(fams[me]?.v2&&!fams[me].l1g&&canWrite&&!M&&document.visibilityState!=='hidden')giftL1();},e=>{clearTimeout(timer);S.err=e.code;render()});
+ db.collection('families').onSnapshot(s=>{fams={};banner=null;settings={banned:[]};for(const d of s.docs){if(d.id==='_admin'){const a=d.data();banner=a.banner||null;settings={banned:Array.isArray(a.banned)?a.banned:[],names:a.names||{}};continue}fams[d.id]=d.data()}S.loaded=true;try{sessionStorage.removeItem('ss-retry')}catch(e){};if(!s.metadata.fromCache)clearTimeout(timer);render();if(M?.type==='pack')openM();settle();if(!presInit&&fams[me]?.v2&&document.visibilityState!=='hidden'){presInit=true;setPresence(true,true)}if(fams[me]?.v2&&(fams[me].st?.d!==dk()||fams[me].wd!==dk())&&document.visibilityState!=='hidden')bumpStreak();if(fams[me]?.v2&&!fams[me].l1g&&canWrite&&!M&&document.visibilityState!=='hidden')giftL1();},e=>{clearTimeout(timer);S.err=e.code;render()});
  db.collection('matches').onSnapshot(s=>{matches=s.docs.map(d=>({id:d.id,...d.data()}));trackNewMatches();seenM=newIn(matches.filter(m=>m.status==='challenge'&&m.b===me),seenM,m=>notify(`⚽ <b>${esc(tname(m.a))}</b> has challenged you to a match`,'#match'));render();autoWatch()},()=>{});
  db.collection('looks').onSnapshot(s=>{looks={};for(const d of s.docs)looks[d.id]=d.data();render();if(M?.type==='pack')openM()},()=>{});
  db.collection('trades').onSnapshot(s=>{trades=s.docs.map(d=>({id:d.id,...d.data()})).sort((x,y)=>(y.updated||0)-(x.updated||0));seenT=newIn(trades.filter(t=>t.status==='offered'&&t.b===me),seenT,t=>notify(`🔁 <b>${esc(tname(t.a))}</b> has offered you a swap`,'#trades'));render();settle()},e=>{S.err=e.code;render()});
@@ -772,7 +772,7 @@ import {initializeFirestore,doc,collection,getDoc,getDocs,setDoc,updateDoc,delet
 import {firebaseConfig} from "./config.js";
 const $g=s=>document.querySelector(s),msg=t=>{const m=$g('#gmsg');m.textContent=t||'';m.hidden=!t},wait=(on,t)=>{const w=$g('#gwait');w.hidden=!on;if(on)w.textContent=t||'Just a moment…';document.querySelectorAll('.gform button').forEach(b=>b.disabled=on)};
 if(!firebaseConfig||!firebaseConfig.apiKey||firebaseConfig.apiKey.startsWith('PASTE')){msg('This Swap Shop has not been set up yet. The organiser needs to add the Firebase settings to config.js.');throw new Error('no config')}
-window.__fbOk=true;const app=initializeApp(firebaseConfig),auth=getAuth(app),fs=initializeFirestore(app,{ignoreUndefinedProperties:true});
+window.__fbOk=true;const app=initializeApp(firebaseConfig),auth=getAuth(app),fs=initializeFirestore(app,{ignoreUndefinedProperties:true,experimentalForceLongPolling:true});
 const slug=n=>String(n).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'')||'x';
 const emailOf=n=>slug(n)+'@players.swapshop.app';
 const code=e=>{const c=e?.code||'';return c.includes('permission')?'invalid_argument':c.includes('resource-exhausted')||c.includes('quota')?'resource_exhausted':c.includes('invalid-argument')?'invalid_argument':'unavailable'};
