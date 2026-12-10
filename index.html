@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="ss-build" content="b12"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><meta name="ss-build" content="b13"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Swap Shop</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -452,7 +452,21 @@ const THEMES=[
 {id:'crowd',name:'Crowd',bg:'#b3123a',tab:'#8c0d2d',svg:crowd()},
 {id:'sunset',name:'Sunset',bg:'linear-gradient(120deg,#ff8a3d,#c2307a)',tab:'#9c2662',svg:'<g fill="none" stroke="#fff" stroke-width="5"><path d="M380 220 V40 H820 V220"/></g><g stroke="#fff" stroke-width="1.5">'+Array.from({length:22},(_,i)=>`<line x1="${380+i*20}" y1="40" x2="${380+i*20}" y2="220"/>`).join('')+Array.from({length:9},(_,i)=>`<line x1="380" y1="${40+i*20}" x2="820" y2="${40+i*20}"/>`).join('')+'</g><circle cx="1050" cy="60" r="40" fill="#fff"/>'},
 {id:'net',name:'Goal net',bg:'#5b2a9c',tab:'#45207a',svg:'<g stroke="#fff" stroke-width="2">'+Array.from({length:40},(_,i)=>`<line x1="${i*40-200}" y1="0" x2="${i*40}" y2="220"/><line x1="${i*40}" y1="0" x2="${i*40-200}" y2="220"/>`).join('')+'</g>'},
-{id:'hoops',name:'QPR hoops',bg:'#1d5ba4',tab:'#123f78',op:1,solid:true,svg:'<g fill="#fff">'+Array.from({length:5},(_,i)=>`<rect x="0" y="${i*48+12}" width="1200" height="24"/>`).join('')+'</g>'}];
+{id:'hoops',name:'QPR hoops',bg:'#1d5ba4',tab:'#123f78',op:1,solid:true,svg:'<g fill="#fff">'+Array.from({length:5},(_,i)=>`<rect x="0" y="${i*48+12}" width="1200" height="24"/>`).join('')+'</g>'},
+{id:'snow',name:'Snowy night',bg:'linear-gradient(180deg,#0b2343,#1f4f80)',tab:'#0a1d38',op:.55,svg:xmasSnow()},
+{id:'jumper',name:'Christmas jumper',bg:'#b3122e',tab:'#8a0d22',op:.32,svg:xmasJumper()},
+{id:'trees',name:'Christmas trees',bg:'#0f5a32',tab:'#0a4424',op:.28,svg:xmasTrees()},
+{id:'candy',name:'Candy cane',bg:'#c8102e',tab:'#930b21',op:.22,svg:'<g fill="#fff">'+Array.from({length:30},(_,i)=>`<polygon points="${i*80-200},200 ${i*80-160},200 ${i*80},0 ${i*80-40},0"/>`).join('')+'</g>'}];
+function xmasRnd(n){let x=n*9301+49297;return()=>((x=(x*9301+49297)%233280)/233280)}
+function xmasSnow(){const r=xmasRnd(7);let f='';for(let i=0;i<90;i++){f+=`<circle cx="${(r()*1200).toFixed(0)}" cy="${(r()*170).toFixed(0)}" r="${(1.5+r()*4).toFixed(1)}"/>`}
+ return `<g fill="#fff">${f}<path d="M0 200 V170 Q150 140 300 165 T600 160 T900 168 T1200 158 V200Z"/></g>`}
+function xmasJumper(){let g='<g fill="none" stroke="#fff" stroke-width="5">';for(const y of[22,178]){let d=`M0 ${y}`;for(let x=0;x<=1200;x+=30)d+=` L${x+15} ${y+(y<100?-12:12)} L${x+30} ${y}`;g+=`<path d="${d}"/>`}g+='</g><g fill="#fff">';
+ for(let i=0;i<12;i++){const cx=50+i*100,cy=100;g+=i%2?`<polygon points="${cx},${cy-30} ${cx+22},${cy+14} ${cx-22},${cy+14}"/><rect x="${cx-4}" y="${cy+14}" width="8" height="12"/>`:`<path d="M${cx} ${cy-26} L${cx+7} ${cy-7} L${cx+26} ${cy} L${cx+7} ${cy+7} L${cx} ${cy+26} L${cx-7} ${cy+7} L${cx-26} ${cy} L${cx-7} ${cy-7}Z"/>`}
+ for(let x=0;x<1200;x+=40)g+=`<rect x="${x+16}" y="50" width="8" height="8" transform="rotate(45 ${x+20} 54)"/><rect x="${x+16}" y="142" width="8" height="8" transform="rotate(45 ${x+20} 146)"/>`;return g+'</g>'}
+function xmasTrees(){const r=xmasRnd(3);let g='<g fill="#fff">';for(let i=0;i<9;i++){const x=60+i*135+(r()*30-15),h=110+r()*60,w=h*.45,b=200;
+ g+=`<polygon points="${x},${b-h} ${x+w},${b-h*.45} ${x+w*.55},${b-h*.45} ${x+w*1.1},${b-12} ${x-w*1.1},${b-12} ${x-w*.55},${b-h*.45} ${x-w},${b-h*.45}"/><rect x="${x-7}" y="${b-12}" width="14" height="12"/>`;
+ g+=`<path transform="translate(${x} ${b-h-10})" d="M0 -12 L3.5 -3.7 L12 -3.7 L5 1.6 L7.6 10 L0 5 L-7.6 10 L-5 1.6 L-12 -3.7 L-3.5 -3.7Z"/>`}
+ for(let i=0;i<40;i++)g+=`<circle cx="${(r()*1200).toFixed(0)}" cy="${(r()*90).toFixed(0)}" r="${(1.5+r()*2.5).toFixed(1)}"/>`;return g+'</g>'}
 const thOf=id=>THEMES.find(t=>t.id===id)||THEMES[0];
 function curTheme(){let id=S.theme||fams[me]?.theme;if(!id){try{id=localStorage.getItem('ss-theme')}catch(e){}}return thOf(id).id}
 function applyTheme(){let id=S.theme||fams[me]?.theme;if(!id){try{id=localStorage.getItem('ss-theme')}catch(e){}}const t=thOf(id);const top=$('.top');top.style.background=t.bg;top.style.setProperty('--tab',t.tab);top.classList.toggle('solid',!!t.solid);const sv=$('.top svg.lines');sv.innerHTML=t.svg;sv.style.opacity=t.op||'';try{localStorage.setItem('ss-theme',t.id)}catch(e){}}
